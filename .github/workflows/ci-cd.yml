@@ -1,0 +1,36 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main" ]   # Se ejecuta en cada push a main
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout del código
+      uses: actions/checkout@v4
+
+    - name: Configurar Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+
+    - name: Instalar dependencias
+      run: npm install
+
+    - name: Ejecutar pruebas automatizadas
+      run: npm test
+
+    - name: Escaneo de vulnerabilidades
+      run: npm audit --audit-level=moderate
+
+    - name: Construir aplicación
+      run: npm run build || echo "No hay build script definido"
+
+    - name: Construir imagen Docker
+      run: docker build -t app-ejemplo .
+
+    - name: Desplegar contenedor Docker
+      run: docker run -d -p 8080:8080 app-ejemplo
